@@ -198,4 +198,17 @@
     <string name="floating_button_opacity_label">Button opacity: %d%%</string>
     <string name="floating_button_preview_label">Floating button preview</string>
     <string name="floating_button_hint">Drag it to reposition. It snaps to the nearest screen edge.</string>
+
+    <string name="chop_flashlight_enabled" translatable="false">chop_flashlight_enabled</string>
+    <string name="chop_flashlight_screen_off" translatable="false">chop_flashlight_screen_off</string>
+    <string name="chop_flashlight_sensitivity" translatable="false">chop_flashlight_sensitivity</string>
+    <string name="chop_flashlight_label">Flashlight Gesture</string>
+    <string name="chop_flashlight_description">Make two quick chopping motions with the phone to turn the flashlight on or off.</string>
+    <string name="chop_flashlight_switch_label">Chop twice for flashlight</string>
+    <string name="chop_flashlight_screen_off_label">Also work with the screen off</string>
+    <string name="chop_flashlight_screen_off_description">Keeps the motion sensor running while the screen is off. Uses more battery.</string>
+    <string name="chop_flashlight_sensitivity_label">Sensitivity: %d</string>
+    <string name="chop_flashlight_sensitivity_hint">Raise it if the gesture is missed, lower it if it triggers by accident.</string>
+    <string name="chop_flashlight_test_label">Chop twice to test</string>
+    <string name="chop_flashlight_test_success">Chop detected!</string>
 </resources>
