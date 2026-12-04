@@ -54,6 +54,7 @@ class TapLockAccessibilityService : AccessibilityService() {
     private var floatingButtonAddedAtUptimeMs = 0L
     private var floatingButtonPreviewSizeDp: Int? = null
     private var floatingButtonPreviewOpacityPercent: Int? = null
+    private var chopFlashlight: ChopFlashlightController? = null
     private val doubleTapDetector = DoubleTapDetector()
     private val leftEdgeDoubleTapDetector = DoubleTapDetector()
     private val rightEdgeDoubleTapDetector = DoubleTapDetector()
@@ -102,6 +103,7 @@ class TapLockAccessibilityService : AccessibilityService() {
         updateOverlay()
         updateFloatingLockButton()
         registerPrefListener()
+        applyChopFlashlightPrefs()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -112,6 +114,7 @@ class TapLockAccessibilityService : AccessibilityService() {
         removeCornerOverlays()
         removeFloatingLockButton()
         unregisterPrefListener()
+        releaseChopFlashlight()
         return super.onUnbind(intent)
     }
 
@@ -123,7 +126,27 @@ class TapLockAccessibilityService : AccessibilityService() {
         removeCornerOverlays()
         removeFloatingLockButton()
         unregisterPrefListener()
+        releaseChopFlashlight()
         super.onDestroy()
+    }
+
+    private fun applyChopFlashlightPrefs() {
+        val prefs = getPrefs()
+        val controller = chopFlashlight
+            ?: ChopFlashlightController(this).also { chopFlashlight = it }
+        controller.configure(
+            enabled = prefs.getBoolean(getString(R.string.chop_flashlight_enabled), false),
+            screenOffEnabled = prefs.getBoolean(getString(R.string.chop_flashlight_screen_off), false),
+            sensitivity = prefs.getInt(
+                getString(R.string.chop_flashlight_sensitivity),
+                ChopGestureDetector.DEFAULT_SENSITIVITY
+            )
+        )
+    }
+
+    private fun releaseChopFlashlight() {
+        chopFlashlight?.release()
+        chopFlashlight = null
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -210,6 +233,11 @@ class TapLockAccessibilityService : AccessibilityService() {
                     key == getString(R.string.floating_button_size_dp) ||
                     key == getString(R.string.floating_button_opacity_percent) ->
                     updateFloatingLockButton()
+
+                key == getString(R.string.chop_flashlight_enabled) ||
+                    key == getString(R.string.chop_flashlight_screen_off) ||
+                    key == getString(R.string.chop_flashlight_sensitivity) ->
+                    applyChopFlashlightPrefs()
 
                 key == getString(R.string.lock_zone_percent) -> {
                     if (statusBarOverlay != null) updateOverlayForLockScreen()

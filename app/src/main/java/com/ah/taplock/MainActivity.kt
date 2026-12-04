@@ -159,6 +159,9 @@ fun TapLockScreen(accessibilityEnabledOverride: Boolean? = null) {
     val floatingButtonSizeDpKey = stringResource(R.string.floating_button_size_dp)
     val floatingButtonOpacityPercentKey = stringResource(R.string.floating_button_opacity_percent)
     val lockZoneTopOffsetPercentKey = stringResource(R.string.lock_zone_top_offset_percent)
+    val chopFlashlightKey = stringResource(R.string.chop_flashlight_enabled)
+    val chopScreenOffKey = stringResource(R.string.chop_flashlight_screen_off)
+    val chopSensitivityKey = stringResource(R.string.chop_flashlight_sensitivity)
 
     var showDialog by remember { mutableStateOf(false) }
 
@@ -223,6 +226,11 @@ fun TapLockScreen(accessibilityEnabledOverride: Boolean? = null) {
         mutableFloatStateOf(TapLockFloatingButtonConfig.DEFAULT_OPACITY_PERCENT.toFloat())
     }
     var floatingButtonOpacityPercent by floatingButtonOpacityPercentState
+    var chopFlashlightEnabled by remember { mutableStateOf(false) }
+    var chopScreenOffEnabled by remember { mutableStateOf(false) }
+    var chopSensitivity by remember {
+        mutableFloatStateOf(ChopGestureDetector.DEFAULT_SENSITIVITY.toFloat())
+    }
     var isTileAdded by remember { mutableStateOf(false) }
     var widgetCount by remember { mutableIntStateOf(0) }
     var widgetIconBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
@@ -470,6 +478,15 @@ fun TapLockScreen(accessibilityEnabledOverride: Boolean? = null) {
             cornerZoneSizeDpKey,
             TapLockEdgeZones.DEFAULT_CORNER_SIZE_DP
         ).toFloat()
+        chopFlashlightEnabled = prefs.getBoolean(chopFlashlightKey, false)
+        chopScreenOffEnabled = prefs.getBoolean(chopScreenOffKey, false)
+        chopSensitivity = prefs.getInt(
+            chopSensitivityKey,
+            ChopGestureDetector.DEFAULT_SENSITIVITY
+        ).coerceIn(
+            ChopGestureDetector.MIN_SENSITIVITY,
+            ChopGestureDetector.MAX_SENSITIVITY
+        ).toFloat()
         floatingButtonEnabled = prefs.getBoolean(floatingButtonKey, false)
         floatingButtonSizeDp = TapLockFloatingButtonConfig.clampSizeDp(
             prefs.getInt(
@@ -675,6 +692,15 @@ fun TapLockScreen(accessibilityEnabledOverride: Boolean? = null) {
                     )
                 ).toFloat()
                 TapLockAccessibilityService.instance?.refreshFloatingLockButton()
+                chopFlashlightEnabled = prefs.getBoolean(chopFlashlightKey, false)
+                chopScreenOffEnabled = prefs.getBoolean(chopScreenOffKey, false)
+                chopSensitivity = prefs.getInt(
+                    chopSensitivityKey,
+                    ChopGestureDetector.DEFAULT_SENSITIVITY
+                ).coerceIn(
+                    ChopGestureDetector.MIN_SENSITIVITY,
+                    ChopGestureDetector.MAX_SENSITIVITY
+                ).toFloat()
                 isTileAdded = prefs.getBoolean(quickSettingsTileAddedKey, false)
                 excludedPackages = TapLockAppRules.getExcludedPackages(context)
                 refreshWidgetCount()
@@ -1574,6 +1600,100 @@ fun TapLockScreen(accessibilityEnabledOverride: Boolean? = null) {
                             cornerSizeDp = editableCornerZoneSizeDp.toInt()
                         )
                     }
+                }
+            }
+
+            SettingsSectionCard(
+                title = stringResource(R.string.chop_flashlight_label),
+                description = stringResource(R.string.chop_flashlight_description)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        stringResource(R.string.chop_flashlight_switch_label),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = chopFlashlightEnabled,
+                        onCheckedChange = { isChecked ->
+                            chopFlashlightEnabled = isChecked
+                            context.getSharedPreferences(sharedPrefName, Context.MODE_PRIVATE)
+                                .edit { putBoolean(chopFlashlightKey, isChecked) }
+                        },
+                        enabled = isAccessibilityEnabled,
+                        modifier = Modifier.testTag("switch_chop_flashlight")
+                    )
+                }
+
+                if (!isAccessibilityEnabled) {
+                    Text(
+                        stringResource(R.string.accessibility_required_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                if (chopFlashlightEnabled) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.chop_flashlight_screen_off_label),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                stringResource(R.string.chop_flashlight_screen_off_description),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = chopScreenOffEnabled,
+                            onCheckedChange = { isChecked ->
+                                chopScreenOffEnabled = isChecked
+                                context.getSharedPreferences(sharedPrefName, Context.MODE_PRIVATE)
+                                    .edit { putBoolean(chopScreenOffKey, isChecked) }
+                            },
+                            enabled = isAccessibilityEnabled,
+                            modifier = Modifier.testTag("switch_chop_screen_off")
+                        )
+                    }
+
+                    Text(
+                        stringResource(
+                            R.string.chop_flashlight_sensitivity_label,
+                            chopSensitivity.toInt()
+                        ),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Slider(
+                        value = chopSensitivity,
+                        onValueChange = { chopSensitivity = it },
+                        onValueChangeFinished = {
+                            context.getSharedPreferences(sharedPrefName, Context.MODE_PRIVATE)
+                                .edit { putInt(chopSensitivityKey, chopSensitivity.toInt()) }
+                        },
+                        valueRange = ChopGestureDetector.MIN_SENSITIVITY.toFloat()..
+                            ChopGestureDetector.MAX_SENSITIVITY.toFloat(),
+                        steps = ChopGestureDetector.MAX_SENSITIVITY -
+                            ChopGestureDetector.MIN_SENSITIVITY - 1,
+                        modifier = Modifier.testTag("slider_chop_sensitivity")
+                    )
+                    Text(
+                        stringResource(R.string.chop_flashlight_sensitivity_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    ChopGestureTestArea(sensitivity = chopSensitivity.toInt())
                 }
             }
 
