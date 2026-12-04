@@ -157,4 +157,14 @@
     <string name="floating_button_opacity_label">Opacidad del botón: %d%%</string>
     <string name="floating_button_preview_label">Vista previa del botón flotante</string>
     <string name="floating_button_hint">Arrástralo para cambiarlo de posición. Se ajusta al borde de pantalla más cercano.</string>
+
+    <string name="chop_flashlight_label">Gesto de linterna</string>
+    <string name="chop_flashlight_description">Haz dos movimientos rápidos de corte con el teléfono para encender o apagar la linterna.</string>
+    <string name="chop_flashlight_switch_label">Dos cortes para la linterna</string>
+    <string name="chop_flashlight_screen_off_label">Funcionar también con la pantalla apagada</string>
+    <string name="chop_flashlight_screen_off_description">Mantiene activo el sensor de movimiento con la pantalla apagada. Consume más batería.</string>
+    <string name="chop_flashlight_sensitivity_label">Sensibilidad: %d</string>
+    <string name="chop_flashlight_sensitivity_hint">Súbela si el gesto no se detecta; bájala si se activa sin querer.</string>
+    <string name="chop_flashlight_test_label">Haz dos cortes para probar</string>
+    <string name="chop_flashlight_test_success">¡Corte detectado!</string>
 </resources>
