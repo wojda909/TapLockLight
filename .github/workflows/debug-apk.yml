@@ -1,0 +1,52 @@
+name: Debug APK
+
+# Builds an installable debug APK (signed with the auto-generated debug key) so a fork can be
+# sideloaded without Android Studio. Run it from the Actions tab ("Run workflow") and download the
+# APK from the run's Artifacts section.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ANDROID_BUILD_TOOLS: '37.0.0'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK packages
+        run: |
+          SDK=$(sed -nE 's/^[[:space:]]*compileSdk = ([0-9]+)$/\1/p' app/build.gradle.kts)
+          [[ "$SDK" =~ ^[0-9]+$ ]]
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$SDK_ROOT"
+          # API 37 is published as the android-37.0 SDK package.
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" \
+            "platforms;android-$SDK.0" "build-tools;$ANDROID_BUILD_TOOLS"
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TapLock-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      # After the upload on purpose: a failing test must not hide the APK.
+      - name: Run unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest
